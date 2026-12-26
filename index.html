@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Book of You</title>
+<meta name="claude:search" content="A romantic photo storybook with turning pages. Tap or swipe to flip through pictures and short love notes, styled like a maroon book with a golden kasavu border.">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Newsreader:ital,wght@1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:#1f3b30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-family:Newsreader,Georgia,serif;overflow:hidden}
+#book{position:relative;width:min(88vw,420px);height:min(78%,660px);perspective:1800px;touch-action:pan-y;cursor:pointer}
+.pg{position:absolute;inset:0;background:#fbf5e6;color:#4a1426;border-radius:4px 14px 14px 4px;border-right:10px solid #c59a3d;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;transform-origin:left;transition:transform .9s,visibility .9s;backface-visibility:hidden;box-shadow:0 10px 30px #0006}
+.pg.turned{transform:rotateY(-120deg);visibility:hidden}
+.pg img{flex:1;min-height:0;width:100%;object-fit:contain}
+h1{font:400 2.6rem/1.15 Gloock,Georgia,serif}h2{font:400 1.5rem Gloock,Georgia,serif}
+p{font-style:italic;font-size:1.15rem;line-height:1.5}
+.pg video{flex:1;min-height:0;width:100%;background:#000}
+.letter{justify-content:flex-start;overflow-y:auto;text-align:left;align-items:stretch}.letter p{margin:auto 0}
+.cover{background:#6d1f38;color:#f3d995;border:10px double #c59a3d;border-left-width:18px}
+.cover img{object-fit:cover;border-radius:200px 200px 0 0;border:4px solid #c59a3d;width:78%}
+nav{display:flex;gap:18px;align-items:center;color:#f3d995}
+button{font:inherit;font-size:1.1rem;background:none;color:inherit;border:1px solid #c59a3d;border-radius:30px;padding:8px 20px;cursor:pointer}
+button:disabled{opacity:.35}
+@media(prefers-reduced-motion:reduce){.pg{transition:none}}
+</style></head><body>
+<main id="book"></main>
+<nav><button id="b">Back</button><span id="n" aria-live="polite"></span><button id="f">Next</button></nav>
+<script>
+const pages=[
+['cover','The Book of You','p2.jpg','Tap to open'],
+['','Chapter one: that look','p1.jpg','A small smile, and I forgot what I was about to say.'],
+['','Ordinary days','p4.jpg','Even a dull classroom becomes my favourite place when you are in it.'],
+['','By the window','p5.jpg','You were looking outside. I was looking at the better view.'],
+['','On stage','p3.jpg','The lights were for everyone. My eyes were only for you.'],
+['','My beautiful trouble','p6.jpg','Spooky face, soft heart. I would still follow you anywhere.'],
+['','A flower for you','v.mp4','Not perfect, but yours, and loyal.'],
+['letter','My love,','','I am not good at saying this out loud, so I am writing it here.<br><br>You make ordinary days feel like something worth remembering. A look from you can quiet a whole noisy classroom in my head.<br><br>I cannot promise I will be perfect. I can promise to be honest, to stay loyal, and to choose you on the easy days and the hard ones.<br><br>Yours always,<br>Aashish'],
+['cover','To be continued','','The best pages are the ones we haven’t written yet. I love you.']];
+const book=document.getElementById('book');
+book.innerHTML=pages.map(([c,t,i,x],k)=>`<section class="pg ${c}" style="z-index:${20-k}">${k?'<h2>':'<h1>'}${t}${k?'</h2>':'</h1>'}${!i?'':i.endsWith('.mp4')?`<video src="${i}" poster="poster.jpg" controls playsinline preload="metadata"></video>`:`<img src="${i}" alt="${t}">`}<p>${x}</p></section>`).join('');
+const s=[...book.children];let at=0,x0=null;
+function go(d){at=Math.max(0,Math.min(s.length-1,at+d));s.forEach((e,k)=>{e.classList.toggle('turned',k<at);e.inert=k!==at;if(k!==at)e.querySelector('video')?.pause()});n.textContent=(at+1)+' of '+s.length;b.disabled=!at;f.disabled=at===s.length-1}
+b.onclick=()=>go(-1);f.onclick=()=>go(1);
+book.onpointerdown=e=>x0=e.target.tagName==='VIDEO'?null:e.clientX;
+book.onpointerup=e=>{if(x0===null)return;go(e.clientX-x0>40?-1:1);x0=null};
+onkeydown=e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)};
+go(0);
+</script></body></html>
